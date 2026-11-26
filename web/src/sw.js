@@ -1,6 +1,6 @@
 // Service Worker de Barbacoa OS: guarda la "cascara" de la app para que abra sin conexion.
 // Los datos (API en otro dominio) NO se guardan: sin red la app muestra su aviso de falta de conexion.
-const CACHE = 'barbacoa-v1';
+const CACHE = 'barbacoa-v2';
 const PRECARGA = ['/', '/index.html', '/manifest.webmanifest', '/assets/logo.png',
   '/assets/icons/icon-192.png', '/assets/icons/icon-512.png'];
 

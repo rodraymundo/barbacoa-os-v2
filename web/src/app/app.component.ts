@@ -21,14 +21,25 @@ import { AuthService } from './core/auth.service';
           }
           @if (s.rol === 'ADMIN' || s.rol === 'MESERO') {
             <a routerLink="/mesero" routerLinkActive="activo">Mesero</a>
-          }
-                    @if (s.rol === 'ADMIN' || s.rol === 'MESERO') {
             <a routerLink="/historial" routerLinkActive="activo">Historial</a>
           }
-          <a routerLink="/soporte" routerLinkActive="activo">Soporte</a>
         </nav>
-        <a class="usuario" routerLink="/perfil" routerLinkActive="activo-perfil">{{ s.nombre }}</a>
-        <button class="btn ghost chico" (click)="auth.logout()">Cerrar sesión</button>
+        <div class="perfil">
+          <button type="button" class="avatar" (click)="alternarMenu($event)" aria-haspopup="menu"
+                  [attr.aria-expanded]="menu()" aria-label="Menú de perfil">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+            </svg>
+          </button>
+          @if (menu()) {
+            <div class="menu" role="menu">
+              <div class="quien"><strong>{{ s.nombre }}</strong><small>{{ s.rol }}</small></div>
+              <a role="menuitem" routerLink="/perfil" (click)="menu.set(false)">Mi perfil</a>
+              <a role="menuitem" routerLink="/soporte" (click)="menu.set(false)">Soporte técnico</a>
+              <button role="menuitem" type="button" (click)="salir()">Cerrar sesión</button>
+            </div>
+          }
+        </div>
       </header>
     }
     @if (!enLinea()) {
@@ -45,19 +56,38 @@ import { AuthService } from './core/auth.service';
     nav a { color: #f3dcd9; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
     nav a:hover { background: rgba(255,255,255,.12); }
     nav a.activo { background: var(--ambar); color: #2b2100; }
-    .usuario { font-size: .9rem; opacity: .9; color: #fff; text-decoration: none; }
-    .usuario:hover, .usuario.activo-perfil { text-decoration: underline; }
+    .perfil { position: relative; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(255,255,255,.12);
+      color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .avatar:hover { background: rgba(255,255,255,.25); }
+    .menu { position: absolute; right: 0; top: 48px; min-width: 220px; background: #fff; color: var(--texto); border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.22); padding: 6px; display: flex; flex-direction: column; z-index: 30; }
+    .quien { padding: 10px 12px; border-bottom: 1px solid var(--borde); margin-bottom: 4px; display: flex; flex-direction: column; }
+    .quien small { color: var(--suave); }
+    .menu a, .menu button { text-align: left; padding: 10px 12px; border-radius: 8px; border: 0; background: none; font: inherit;
+      color: var(--texto); text-decoration: none; cursor: pointer; }
+    .menu a:hover, .menu button:hover { background: var(--fondo); }
+    .menu button { color: var(--alerta); font-weight: 600; }
     .sin-red { background: #b26a00; color: #fff; text-align: center; padding: 6px 12px; font-size: .9rem; }
     .pie { text-align: center; padding: 18px; font-size: .85rem; }
     .pie a { color: var(--suave); }
-    .topbar .btn.ghost { color: #fff; }
-    @media (max-width: 760px) { .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; } nav { flex-wrap: wrap; order: 3; width: 100%; } }
+    @media (max-width: 760px) {
+      .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; }
+      .marca { flex: 1; }
+      nav { flex-wrap: wrap; order: 3; width: 100%; }
+    }
   `]
 })
 export class AppComponent {
   auth = inject(AuthService);
   enLinea = signal(navigator.onLine);
+  menu = signal(false);
 
   @HostListener('window:online') alVolver() { this.enLinea.set(true); }
   @HostListener('window:offline') alPerder() { this.enLinea.set(false); }
+  @HostListener('document:click') cerrarMenu() { this.menu.set(false); }
+  @HostListener('document:keydown.escape') escape() { this.menu.set(false); }
+
+  alternarMenu(e: Event) { e.stopPropagation(); this.menu.update(v => !v); }
+  salir() { this.menu.set(false); this.auth.logout(); }
 }

@@ -22,6 +22,7 @@ export class ApiService {
     if (estados?.length) params = params.set('estados', estados.join(','));
     return this.http.get<Pedido[]>(`${API_URL}/pedidos`, { params });
   }
+  abrirPedidoQr(codigoQr: string) { return this.http.post<Pedido>(`${API_URL}/pedidos`, { codigoQr }); }
   abrirPedido(mesaId: number) { return this.http.post<Pedido>(`${API_URL}/pedidos`, { mesaId }); }
   agregarItem(id: number, productoId: number, cantidad = 1) {
     return this.http.post<Pedido>(`${API_URL}/pedidos/${id}/items`, { productoId, cantidad });

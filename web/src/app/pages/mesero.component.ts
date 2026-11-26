@@ -1,7 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { ApiService } from '../core/api.service';
 import { EstadoPedido, Mesa, Pedido, Producto } from '../models';
+import { QrScannerComponent } from './qr-scanner.component';
 
 const TEXTO: Record<string, string> = {
   ABIERTO: 'Armando orden', PENDIENTE: 'En cocina', EN_PREPARACION: 'Preparando', LISTO: 'Lista para entregar'
@@ -10,12 +11,28 @@ const TEXTO: Record<string, string> = {
 @Component({
   selector: 'app-mesero',
   standalone: true,
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, QrScannerComponent],
   template: `
     <h1>Mesero</h1>
     @if (error) { <p class="error" role="alert">{{ error }}</p> }
+
+    <section class="activas">
+      <h3>Mis órdenes activas</h3>
+      @if (activos.length) {
+        <div class="tira">
+          @for (p of activos; track p.id) {
+            <button class="card tarjeta" [class.lista]="p.estado === 'LISTO'" [class.sel]="sel?.id === p.id" (click)="seleccionar(p)">
+              <strong>Mesa {{ p.mesaNumero }}</strong>
+              <span class="etiqueta" [class.ok]="p.estado === 'LISTO'">{{ texto(p.estado) }}</span>
+              <small>{{ p.total | currency:'MXN':'symbol-narrow' }}</small>
+            </button>
+          }
+        </div>
+      } @else { <p class="ayuda">No tienes órdenes activas. Escanea el QR de una mesa para empezar.</p> }
+    </section>
+
     <div class="layout">
-      <section>
+      <section class="s-mesas">
         <h3>Mesas</h3>
         <div class="mesas">
           @for (m of mesas; track m.id) {
@@ -25,10 +42,10 @@ const TEXTO: Record<string, string> = {
             </button>
           }
         </div>
-        <p class="ayuda">Toca una mesa libre para abrir su orden. En la app móvil esto se hace escaneando el QR.</p>
+        <p class="ayuda">Toca una mesa libre para abrir su orden o usa el botón de escanear QR.</p>
       </section>
 
-      <section>
+      <section class="s-menu">
         <h3>Menú</h3>
         @if (!sel) { <p class="ayuda">Elige una mesa para empezar a tomar la orden.</p> }
         @else if (sel.estado !== 'ABIERTO' && sel.estado !== 'PENDIENTE') { <p class="ayuda">Esta orden ya está en preparación.</p> }
@@ -46,7 +63,7 @@ const TEXTO: Record<string, string> = {
         }
       </section>
 
-      <section>
+      <section class="s-orden" #ordenSec [class.vacia]="!sel">
         <h3>Orden @if (sel) { · Mesa {{ sel.mesaNumero }} }</h3>
         @if (sel) {
           <div class="card orden">
@@ -75,8 +92,30 @@ const TEXTO: Record<string, string> = {
         }
       </section>
     </div>
+
+    <button type="button" class="fab" (click)="escaneando = true" aria-label="Escanear QR de la mesa" title="Escanear QR de la mesa">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/>
+      </svg>
+    </button>
+    @if (escaneando) { <app-qr-scanner (codigo)="escaneado($event)" (cerrar)="escaneando = false" /> }
   `,
   styles: [`
+    :host { display: block; padding-bottom: 90px; }
+    .activas { margin-bottom: 18px; }
+    .tira { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .tarjeta { min-width: 150px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; cursor: pointer; font: inherit; text-align: left; border: 2px solid transparent; }
+    .tarjeta.lista { border-color: var(--ok); background: #eaf7ef; }
+    .tarjeta.sel { border-color: var(--vino); }
+    .fab { position: fixed; right: 22px; bottom: 22px; width: 62px; height: 62px; border-radius: 50%; border: 0;
+      background: var(--vino); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 20;
+      box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+    .fab:hover { background: var(--vino-oscuro); }
+    @media (max-width: 1000px) {
+      .fab { right: 50%; transform: translateX(50%); }
+      .s-orden { order: 1; } .s-menu { order: 2; } .s-mesas { order: 3; }
+      .s-orden.vacia { display: none; }
+    }
     .layout { display: grid; grid-template-columns: 240px 1fr 330px; gap: 20px; align-items: start; }
     .mesas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .mesa { border: 2px solid var(--borde); background: #fff; border-radius: 10px; padding: 10px 4px; cursor: pointer; font: inherit; }
@@ -104,6 +143,8 @@ export class MeseroComponent implements OnInit, OnDestroy {
   activos: Pedido[] = [];
   sel: Pedido | null = null;
   error = '';
+  escaneando = false;
+  @ViewChild('ordenSec') ordenSec?: ElementRef<HTMLElement>;
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit() {
@@ -137,11 +178,27 @@ export class MeseroComponent implements OnInit, OnDestroy {
   }
   textoMesa(m: Mesa) { const p = this.pedidoDe(m); return p ? this.texto(p.estado) : 'Libre'; }
 
+  seleccionar(p: Pedido) {
+    this.sel = p;
+    if (window.innerWidth < 1000) {
+      setTimeout(() => this.ordenSec?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+  }
+
   abrir(m: Mesa) {
     this.error = '';
     this.api.abrirPedido(m.id).subscribe({
-      next: p => { this.sel = p; this.refrescar(); },
+      next: p => { this.seleccionar(p); this.refrescar(); },
       error: e => this.error = e.error?.error ?? 'No se pudo abrir la orden'
+    });
+  }
+
+  escaneado(codigo: string) {
+    this.escaneando = false;
+    this.error = '';
+    this.api.abrirPedidoQr(codigo).subscribe({
+      next: p => { this.seleccionar(p); this.refrescar(); },
+      error: e => this.error = e.status === 0 ? 'Sin conexión con el servidor' : (e.error?.error ?? 'No se pudo abrir la orden')
     });
   }
 

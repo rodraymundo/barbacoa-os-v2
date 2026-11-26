@@ -112,7 +112,7 @@ const TEXTO: Record<string, string> = {
       box-shadow: 0 6px 16px rgba(0,0,0,.3); }
     .fab:hover { background: var(--vino-oscuro); }
     @media (max-width: 1000px) {
-      .fab { right: 50%; transform: translateX(50%); }
+      .fab { right: 18px; bottom: 84px; }
       .s-orden { order: 1; } .s-menu { order: 2; } .s-mesas { order: 3; }
       .s-orden.vacia { display: none; }
     }

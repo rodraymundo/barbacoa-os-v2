@@ -71,10 +71,18 @@ import { AuthService } from './core/auth.service';
     .sin-red { background: #b26a00; color: #fff; text-align: center; padding: 6px 12px; font-size: .9rem; }
     .pie { text-align: center; padding: 18px; font-size: .85rem; }
     .pie a { color: var(--suave); }
+    /* Celular: arriba solo marca y perfil; la navegación pasa a una barra inferior */
     @media (max-width: 760px) {
-      .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; }
+      .topbar { height: 54px; padding: 0 14px; gap: 10px; }
       .marca { flex: 1; }
-      nav { flex-wrap: wrap; order: 3; width: 100%; }
+      nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: #fff; border-top: 1px solid var(--borde);
+        box-shadow: 0 -2px 10px rgba(0,0,0,.08); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        justify-content: space-around; gap: 2px; overflow-x: auto; }
+      nav a { color: var(--suave); flex: 1; min-width: 64px; text-align: center; font-size: .78rem; padding: 8px 4px; white-space: nowrap; }
+      nav a:hover { background: var(--fondo); }
+      nav a.activo { background: transparent; color: var(--vino); box-shadow: inset 0 3px 0 var(--vino); border-radius: 0 0 8px 8px; }
+      main { padding-bottom: 72px; }
+      .pie { padding-bottom: 76px; }
     }
   `]
 })

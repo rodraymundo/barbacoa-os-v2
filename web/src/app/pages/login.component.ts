@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="caja card">
       <div class="logo">
@@ -27,6 +27,7 @@ import { AuthService } from '../core/auth.service';
           {{ cargando ? 'Entrando...' : 'Ingresar' }}
         </button>
       </form>
+      <p class="terminos">Al ingresar aceptas los <a routerLink="/terminos">Términos y condiciones</a></p>
     </div>
   `,
   styles: [`
@@ -34,6 +35,7 @@ import { AuthService } from '../core/auth.service';
     .logo { width: 96px; height: 96px; background: none; display: grid; place-items: center;
       margin: 0 auto 14px; }
       .logo img { width: 100%; height: 100%; object-fit: contain; }
+    .terminos { text-align: center; font-size: .85rem; color: var(--suave); margin: 14px 0 0; }
   `]
 })
 export class LoginComponent {

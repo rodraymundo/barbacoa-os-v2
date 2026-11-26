@@ -24,6 +24,9 @@ public final class Dtos {
     // ----- auth
     public record LoginRequest(@NotBlank String username, @NotBlank String password) {}
     public record LoginResponse(String token, String username, String nombre, String rol) {}
+    public record PerfilDto(String username, String nombre, String rol) {}
+    public record CambiarPasswordRequest(@NotBlank String passwordActual,
+                                         @NotBlank @Size(min = 8, max = 72) String passwordNueva) {}
 
     // ----- productos
     public record ProductoRequest(@NotBlank String nombre, String descripcion,

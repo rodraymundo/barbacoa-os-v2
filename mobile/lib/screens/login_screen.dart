@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import 'logo.dart';
+import 'terminos_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -96,6 +97,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : const Text('Ingresar'),
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('Al ingresar aceptas los', style: TextStyle(color: Colors.black54, fontSize: 12)),
+                  TextButton(
+                    onPressed: () => Navigator.push(
+                        context, MaterialPageRoute(builder: (_) => const TerminosScreen())),
+                    child: const Text('Términos y condiciones'),
                   ),
                 ],
               ),

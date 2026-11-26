@@ -31,6 +31,11 @@ export class ApiService {
     return this.http.patch<Pedido>(`${API_URL}/pedidos/${id}/estado`, { estado });
   }
 
+  // perfil
+  cambiarPassword(passwordActual: string, passwordNueva: string) {
+    return this.http.put<void>(`${API_URL}/usuarios/password`, { passwordActual, passwordNueva });
+  }
+
   // dashboard
   dashboard() { return this.http.get<Resumen>(`${API_URL}/dashboard`); }
 

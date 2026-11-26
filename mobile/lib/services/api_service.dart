@@ -112,4 +112,11 @@ class ApiService {
         body: jsonEncode({'asunto': asunto, 'descripcion': descripcion})));
     return Ticket.fromJson(data as Map<String, dynamic>);
   }
+
+  /// Cambia la contraseña del usuario autenticado. Lanza ApiException si algo falla.
+  Future<void> cambiarPassword(String actual, String nueva) async {
+    await _send(() => http.put(_u('/usuarios/password'),
+        headers: _headers,
+        body: jsonEncode({'passwordActual': actual, 'passwordNueva': nueva})));
+  }
 }

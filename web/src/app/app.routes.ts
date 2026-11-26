@@ -8,6 +8,8 @@ import { LoginComponent } from './pages/login.component';
 import { MeseroComponent } from './pages/mesero.component';
 import { HistorialComponent } from './pages/historial.component';
 import { SoporteComponent } from './pages/soporte.component';
+import { PerfilComponent } from './pages/perfil.component';
+import { TerminosComponent } from './pages/terminos.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -23,6 +25,8 @@ export const routes: Routes = [
   { path: 'mesero', component: MeseroComponent, canActivate: [rolGuard], data: { roles: ['MESERO', 'ADMIN'] } },
   { path: 'historial', component: HistorialComponent, canActivate: [rolGuard], data: { roles: ['MESERO', 'ADMIN'] } },
   { path: 'soporte', component: SoporteComponent, canActivate: [rolGuard] },
+  { path: 'perfil', component: PerfilComponent, canActivate: [rolGuard] },
+  { path: 'terminos', component: TerminosComponent },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: '**', redirectTo: 'login' }
 ];

@@ -12,6 +12,7 @@ class AuthProvider extends ChangeNotifier {
 
   bool listo = false; // ya intentamos restaurar la sesion guardada
   String? nombre;
+  String? usuario;
 
   bool get autenticado => api.token != null;
 
@@ -19,6 +20,7 @@ class AuthProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     api.token = prefs.getString('token');
     nombre = prefs.getString('nombre');
+    usuario = prefs.getString('usuario');
     listo = true;
     notifyListeners();
   }
@@ -32,9 +34,12 @@ class AuthProvider extends ChangeNotifier {
       }
       api.token = data['token'] as String;
       nombre = data['nombre'] as String;
+      this.usuario = data['username'] as String?;
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', api.token!);
       await prefs.setString('nombre', nombre!);
+      final guardado = this.usuario;
+      if (guardado != null) await prefs.setString('usuario', guardado);
       notifyListeners();
       return null;
     } on ApiException catch (e) {
@@ -47,9 +52,11 @@ class AuthProvider extends ChangeNotifier {
   Future<void> cerrarSesion() async {
     api.token = null;
     nombre = null;
+    usuario = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('token');
     await prefs.remove('nombre');
+    await prefs.remove('usuario');
     notifyListeners();
   }
 }
